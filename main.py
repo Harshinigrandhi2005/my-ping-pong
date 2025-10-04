@@ -22,6 +22,8 @@ engine = GameEngine(WIDTH, HEIGHT)
 
 def main():
     running = True
+    game_over_timer = None
+
     while running:
         SCREEN.fill(BLACK)
         for event in pygame.event.get():
@@ -32,10 +34,17 @@ def main():
         engine.update()
         engine.render(SCREEN)
 
+        # If game ended, start a timer to exit after 3 seconds
+        if engine.winner and game_over_timer is None:
+            game_over_timer = pygame.time.get_ticks()
+        if game_over_timer and pygame.time.get_ticks() - game_over_timer > 3000:
+            running = False
+
         pygame.display.flip()
         clock.tick(FPS)
 
     pygame.quit()
+
 
 if __name__ == "__main__":
     main()
