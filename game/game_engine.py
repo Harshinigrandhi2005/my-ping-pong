@@ -1,28 +1,56 @@
 import pygame
+import random
 from .paddle import Paddle
 from .ball import Ball
 
-# Game Engine
-
 WHITE = (255, 255, 255)
-
-import pygame
+RED = (255, 0, 0)
 
 class GameEngine:
     def __init__(self, width, height):
         self.width = width
         self.height = height
-        self.player = Paddle(30, height // 2 - 60)
-        self.ai = Paddle(width - 50, height // 2 - 60)
-        self.ball = Ball(width // 2, height // 2)
 
+        # Paddle dimensions
+        self.paddle_width = 10
+        self.paddle_height = 100
+
+        # Ball dimensions
+        self.ball_width = 7
+        self.ball_height = 7
+
+        # Initialize paddles
+        self.player = Paddle(
+            30,
+            height // 2 - self.paddle_height // 2,
+            self.paddle_width,
+            self.paddle_height
+        )
+        self.ai = Paddle(
+            width - 50,
+            height // 2 - self.paddle_height // 2,
+            self.paddle_width,
+            self.paddle_height
+        )
+
+        # Initialize ball
+        self.ball = Ball(
+            width // 2,
+            height // 2,
+            self.ball_width,
+            self.ball_height,
+            width,
+            height
+        )
+
+        # Scores
         self.player_score = 0
         self.ai_score = 0
         self.font = pygame.font.SysFont("Arial", 36)
 
+        # Game Over
         self.WINNING_SCORE = 5
-        self.winner = None   # "Player" or "AI"
-
+        self.winner = None
 
     def handle_input(self):
         keys = pygame.key.get_pressed()
@@ -32,8 +60,8 @@ class GameEngine:
             self.player.move(10, self.height)
 
     def update(self):
-        if self.winner:  # Stop game logic once game is over
-            return
+        if self.winner:
+            return  # Stop game logic when game is over
 
         self.ball.move()
         self.ball.check_collision(self.player, self.ai)
@@ -53,23 +81,31 @@ class GameEngine:
 
         self.ai.auto_track(self.ball, self.height)
 
-
     def render(self, screen):
-    # Draw scores
-        player_text = self.font.render(str(self.player_score), True, (255, 255, 255))
-        ai_text = self.font.render(str(self.ai_score), True, (255, 255, 255))
+        # Draw paddles and ball
+        pygame.draw.rect(screen, WHITE, self.player.rect())
+        pygame.draw.rect(screen, WHITE, self.ai.rect())
+        pygame.draw.ellipse(screen, WHITE, self.ball.rect())
+
+        # Draw scores
+        player_text = self.font.render(str(self.player_score), True, WHITE)
+        ai_text = self.font.render(str(self.ai_score), True, WHITE)
         screen.blit(player_text, (50, 20))
         screen.blit(ai_text, (self.width - 80, 20))
 
-        # Draw paddles & ball
-        self.player.draw(screen)
-        self.ai.draw(screen)
-        self.ball.draw(screen)
-
-        # Draw winner if game is over
+        # Draw winner if game over
         if self.winner:
             msg = f"{self.winner} Wins!"
-            text = self.font.render(msg, True, (255, 0, 0))
-            screen.blit(text, (self.width // 2 - text.get_width() // 2,
-                            self.height // 2 - text.get_height() // 2))
+            text = self.font.render(msg, True, RED)
+            screen.blit(
+                text,
+                (self.width // 2 - text.get_width() // 2,
+                 self.height // 2 - text.get_height() // 2)
+            )
 
+    def reset_game(self):
+        """Reset game state for replay."""
+        self.player_score = 0
+        self.ai_score = 0
+        self.ball.reset()
+        self.winner = None
